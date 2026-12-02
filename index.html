@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowCredit | สินเชื่อและบิลที่หายใจตามรายได้ของคุณ</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & IBM Plex Sans Thai สำหรับภาษาไทยที่อ่านง่ายและทันสมัยสไตล์ Fintech -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- กำหนดค่า Font และสีหลักใน Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"IBM Plex Sans Thai"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        },
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom Styling เล็กน้อยสำหรับ Slider และ Animation -->
+    <style>
+        /* ปรับแต่ง Range Slider ให้สวยงามและใช้งานง่ายบนมือถือ */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 9999px;
+            background: #e2e8f0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #10b981;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.4);
+            margin-top: -7px;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        /* Animation สำหรับกราฟและสถานะหายใจ */
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.03); }
+        }
+        .animate-breathe {
+            animation: pulse-soft 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-brand-200 selection:text-brand-900 overflow-x-hidden">
+
+    <!-- ==================== NAVIGATION BAR ==================== -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-white/85 border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-teal-400 flex items-center justify-center text-white shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12c2.5-5 5.5-5 8 0s5.5 5 8 0" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17c2.5-5 5.5-5 8 0s5.5 5 8 0" opacity="0.5"/>
+                        </svg>
+                    </div>
+                    <span class="text-xl font-bold tracking-tight text-navy-900">Flow<span class="text-brand-600">Credit</span></span>
+                </a>
+
+                <!-- Desktop Menu -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+                    <a href="#simulator" class="hover:text-brand-600 transition-colors">จำลองยอดผ่อน</a>
+                    <a href="#how-it-works" class="hover:text-brand-600 transition-colors">กลไกการทำงาน</a>
+                    <a href="#compare" class="hover:text-brand-600 transition-colors">เปรียบเทียบ</a>
+                    <a href="#business" class="hover:text-brand-600 transition-colors">สำหรับพันธมิตร</a>
+                </nav>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-3">
+                    <button onclick="openEvalModal()" class="px-4 py-2.5 text-sm font-semibold text-white bg-navy-900 hover:bg-navy-800 rounded-xl shadow-sm transition-all active:scale-95">
+                        ประเมินวงเงินฟรี
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="relative overflow-hidden bg-navy-950 text-white pt-16 pb-24 lg:pt-24 lg:pb-32">
+        <!-- พื้นหลังแสง Glow ตกแต่ง -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[450px] bg-brand-500/20 blur-[120px] rounded-full pointer-events-none"></div>
+        <div class="absolute bottom-0 right-0 w-[400px] h-[400px] bg-cyan-500/10 blur-[100px] rounded-full pointer-events-none"></div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- ข้อความฝั่งซ้าย -->
+                <div class="lg:col-span-7 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-500/15 border border-brand-400/30 text-brand-300 text-xs sm:text-sm font-medium mb-6">
+                        <span class="w-2 h-2 rounded-full bg-brand-400 animate-ping"></span>
+                        นวัตกรรม Dynamic Amortization แห่งแรกสำหรับคนอาชีพอิสระ
+                    </div>
+                    
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-tight mb-6">
+                        สินเชื่อที่ <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-cyan-300">"หายใจตามรายได้"</span><br>
+                        ของคุณในทุกเดือน
+                    </h1>
+                    
+                    <p class="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+                        ลืมการผ่อนจ่ายยอดคงที่ที่สร้างภาระในเดือนที่รายได้ชะงัก FlowCredit เชื่อมต่อกระแสเงินสดจริง ปรับยอดผ่อนขึ้นเมื่อเงินเข้าเยอะ และลดยอดผ่อนอัตโนมัติในเดือนที่เงียบเหงา <strong class="text-white">ไม่เสียค่าปรับ ไม่เสียประวัติเครดิต</strong>
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                        <a href="#simulator" class="w-full sm:w-auto px-7 py-3.5 text-base font-semibold text-navy-950 bg-brand-400 hover:bg-brand-300 rounded-xl shadow-lg shadow-brand-500/25 transition-all text-center active:scale-95">
+                            ทดลองจำลองยอดผ่อน
+                        </a>
+                        <button onclick="openEvalModal()" class="w-full sm:w-auto px-7 py-3.5 text-base font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl backdrop-blur-sm transition-all active:scale-95">
+                            เช็ก FlowScore เบื้องต้น
+                        </button>
+                    </div>
+
+                    <!-- จุดเด่นย่อย -->
+                    <div class="mt-10 pt-8 border-t border-white/10 grid grid-cols-3 gap-4 text-center lg:text-left">
+                        <div>
+                            <p class="text-2xl sm:text-3xl font-bold text-white">0%</p>
+                            <p class="text-xs sm:text-sm text-slate-400 mt-1">ค่าปรับเดือนรายได้หด</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl sm:text-3xl font-bold text-brand-400">-42%</p>
+                            <p class="text-xs sm:text-sm text-slate-400 mt-1">ลดความเสี่ยงหนี้เสีย</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl sm:text-3xl font-bold text-white">ไม่ต้องใช้</p>
+                            <p class="text-xs sm:text-sm text-slate-400 mt-1">สลิปเงินเดือนประจำ</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- การ์ดจำลอง UI แอปฝั่งขวา -->
+                <div class="lg:col-span-5">
+                    <div class="relative bg-slate-900/90 border border-slate-700/80 rounded-3xl p-6 shadow-2xl backdrop-blur-xl">
+                        <!-- Header ของการ์ด -->
+                        <div class="flex items-center justify-between mb-6">
+                            <div>
+                                <p class="text-xs text-slate-400">สถานะระบบอัจฉริยะ</p>
+                                <p class="text-sm font-semibold text-white flex items-center gap-2 mt-0.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-brand-400"></span>
+                                    Adaptive Engine Active
+                                </p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-brand-500/20 text-brand-300 text-xs font-semibold">
+                                Buffer +4,200 ฿
+                            </span>
+                        </div>
+
+                        <!-- แสดงตัวอย่างเดือน Low Season vs High Season -->
+                        <div class="space-y-4">
+                            <!-- การ์ดเดือนรายได้พุ่ง -->
+                            <div class="p-4 rounded-2xl bg-slate-800/80 border border-brand-500/30">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-xs font-medium text-brand-300 bg-brand-500/15 px-2.5 py-0.5 rounded-lg">เดือน High Season</span>
+                                    <span class="text-xs text-slate-400">รายได้เข้า 68,000 ฿</span>
+                                </div>
+                                <div class="flex justify-between items-end">
+                                    <div>
+                                        <p class="text-xs text-slate-400">ยอดผ่อนปรับเพิ่มอัตโนมัติ (130%)</p>
+                                        <p class="text-2xl font-bold text-white mt-0.5">11,700 ฿</p>
+                                    </div>
+                                    <span class="text-xs text-brand-400 font-medium">เร่งตัดเงินต้น + สะสมแต้มกันชน</span>
+                                </div>
+                            </div>
+
+                            <!-- การ์ดเดือนรายได้ชะงัก -->
+                            <div class="p-4 rounded-2xl bg-slate-800/80 border border-cyan-500/30 animate-breathe">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-xs font-medium text-cyan-300 bg-cyan-500/15 px-2.5 py-0.5 rounded-lg">เดือน Low Season</span>
+                                    <span class="text-xs text-slate-400">รายได้เข้า 21,000 ฿</span>
+                                </div>
+                                <div class="flex justify-between items-end">
+                                    <div>
+                                        <p class="text-xs text-slate-400">ระบบลดยอดผ่อนให้อัตโนมัติ (45%)</p>
+                                        <p class="text-2xl font-bold text-cyan-300 mt-0.5">4,050 ฿</p>
+                                    </div>
+                                    <span class="text-xs text-slate-300 bg-slate-700/80 px-2 py-1 rounded-lg">เครดิตปกติ 100%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- แถบ Open Banking -->
+                        <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                            <span class="flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-brand-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                                </svg>
+                                ซิงค์ข้อมูลผ่าน Open Banking ปลอดภัยระดับธนาคาร
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== INTERACTIVE SIMULATOR SECTION ==================== -->
+    <section id="simulator" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="text-brand-600 font-semibold text-sm uppercase tracking-wider">Interactive Simulator</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-navy-900 mt-2 mb-4">
+                    ลองจำลองความยืดหยุ่นของ FlowCredit
+                </h2>
+                <p class="text-slate-600">
+                    เลือกอาชีพที่มีรูปแบบรายได้ขึ้น-ลงแตกต่างกัน หรือปรับวงเงินสินเชื่อ เพื่อดูว่าระบบช่วยรักษาสภาพคล่องและป้องกันการผิดนัดชำระได้อย่างไรตลอด 6 เดือน
+                </p>
+            </div>
+
+            <!-- กล่อง Simulator หลัก -->
+            <div class="bg-slate-50 border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-sm">
+                <!-- แถบควบคุมด้านบน -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8 pb-8 border-b border-slate-200">
+                    <!-- เลือกโปรไฟล์อาชีพ -->
+                    <div class="lg:col-span-5">
+                        <label class="block text-sm font-semibold text-navy-900 mb-3">1. เลือกรูปแบบรายได้ (Persona)</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="persona-buttons">
+                            <button onclick="setPersona('freelance')" data-persona="freelance" class="persona-btn px-3 py-2.5 rounded-xl text-sm font-medium border transition-all text-center bg-navy-900 text-white border-navy-900 shadow-sm">
+                                ฟรีแลนซ์ / ครีเอเตอร์
+                            </button>
+                            <button onclick="setPersona('ecommerce')" data-persona="ecommerce" class="persona-btn px-3 py-2.5 rounded-xl text-sm font-medium border transition-all text-center bg-white text-slate-700 border-slate-200 hover:border-brand-400">
+                                พ่อค้าแม่ค้าออนไลน์
+                            </button>
+                            <button onclick="setPersona('seasonal')" data-persona="seasonal" class="persona-btn px-3 py-2.5 rounded-xl text-sm font-medium border transition-all text-center bg-white text-slate-700 border-slate-200 hover:border-brand-400">
+                                ธุรกิจตามฤดูกาล
+                            </button>
+                        </div>
+                        <p id="persona-desc" class="text-xs text-slate-500 mt-2.5">
+                            รายได้ไม่แน่นอน บางเดือนปิดโปรเจกต์ใหญ่ได้เงินก้อน บางเดือนรอวางบิล
+                        </p>
+                    </div>
+
+                    <!-- ปรับวงเงินสินเชื่อ -->
+                    <div class="lg:col-span-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="loan-slider" class="text-sm font-semibold text-navy-900">2. วงเงินสินเชื่อ</label>
+                            <span id="loan-display" class="text-lg font-bold text-brand-600">100,000 ฿</span>
+                        </div>
+                        <input id="loan-slider" type="range" min="30000" max="300000" step="10000" value="100000" class="w-full" oninput="updateSimulation()">
+                        <div class="flex justify-between text-xs text-slate-400 mt-1">
+                            <span>30,000 ฿</span>
+                            <span>150,000 ฿</span>
+                            <span>300,000 ฿</span>
+                        </div>
+                    </div>
+
+                    <!-- แสดงยอดผ่อนปกติเปรียบเทียบ -->
+                    <div class="lg:col-span-3 bg-white rounded-2xl p-4 border border-slate-200 flex flex-col justify-center">
+                        <span class="text-xs text-slate-500">ค่างวดสินเชื่อแบบเดิม (คงที่ 12 ด.)</span>
+                        <span id="fixed-payment-display" class="text-2xl font-bold text-slate-800 mt-1">9,000 ฿ / ด.</span>
+                        <span class="text-xs text-rose-500 font-medium mt-1">*ต้องจ่ายเท่าเดิมแม้วันที่รายได้หด</span>
+                    </div>
+                </div>
+
+                <!-- พื้นที่แสดงผลกราฟและตารางรายเดือน -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- กราฟแท่งเปรียบเทียบ 6 เดือน (ปรับรายได้แต่ละเดือนได้) -->
+                    <div class="lg:col-span-8">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <h3 class="text-base font-bold text-navy-900">กราฟจำลองกระแสเงินสด vs ยอดผ่อน FlowCredit (6 เดือน)</h3>
+                            <div class="flex items-center gap-4 text-xs">
+                                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> รายได้จริง</span>
+                                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-brand-500 inline-block"></span> ยอดผ่อน FlowCredit</span>
+                                <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-rose-500 inline-block"></span> ยอดผ่อนคงที่แบบเดิม</span>
+                            </div>
+                        </div>
+
+                        <!-- Container สำหรับกราฟรายเดือน -->
+                        <div id="chart-container" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6">
+                            <!-- แถบกราฟจะถูกสร้างด้วย JavaScript -->
+                            <div id="months-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4"></div>
+                            <p class="text-xs text-slate-400 text-center mt-5">
+                                💡 เคล็ดลับ: คุณสามารถเลื่อนแถบรายได้ด้านล่างของแต่ละเดือนเพื่อทดสอบการปรับยอดผ่อนแบบเรียลไทม์ได้
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- สรุปผลลัพธ์ด้านขวา -->
+                    <div class="lg:col-span-4 flex flex-col justify-between gap-4">
+                        <!-- การ์ดเปรียบเทียบความเสี่ยง -->
+                        <div class="bg-navy-900 text-white rounded-2xl p-6 shadow-md">
+                            <p class="text-xs uppercase tracking-wider text-brand-400 font-semibold mb-4">ผลวิเคราะห์สภาพคล่อง 6 เดือน</p>
+                            
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center pb-3 border-b border-slate-800">
+                                    <span class="text-sm text-slate-300">ยอดผ่อนรวม FlowCredit</span>
+                                    <span id="summary-flow-total" class="text-lg font-bold text-white">54,000 ฿</span>
+                                </div>
+                                <div class="flex justify-between items-center pb-3 border-b border-slate-800">
+                                    <span class="text-sm text-slate-300">แต้มกันชน (Buffer) คงเหลือ</span>
+                                    <span id="summary-buffer" class="text-lg font-bold text-brand-400">+2,400 ฿</span>
+                                </div>
+                                <div class="flex justify-between items-center pb-3 border-b border-slate-800">
+                                    <span class="text-sm text-slate-300">โอกาสผิดนัด (แบบเดิม)</span>
+                                    <span id="summary-risk-old" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold">เสี่ยง 2 เดือน</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-slate-300">โอกาสผิดนัด (FlowCredit)</span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-brand-500/20 text-brand-300 text-xs font-bold">0 เดือน (รอด 100%)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- กล่องคำอธิบายอัจฉริยะ -->
+                        <div class="bg-brand-50 border border-brand-200 rounded-2xl p-5">
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-full bg-brand-500 text-white flex items-center justify-center shrink-0 mt-0.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-brand-900">AI Insight</h4>
+                                    <p id="ai-insight-text" class="text-xs sm:text-sm text-brand-800 mt-1 leading-relaxed">
+                                        ระบบช่วยลดภาระการจ่ายในช่วงรายได้ตก และดึงเงินส่วนเกินในเดือน High Season มาโปะเงินต้นแทน ทำให้คุณไม่เสียประวัติเครดิต
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== HOW IT WORKS SECTION ==================== -->
+    <section id="how-it-works" class="py-20 bg-slate-50 border-t border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <span class="text-brand-600 font-semibold text-sm uppercase tracking-wider">How It Works</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-navy-900 mt-2 mb-4">3 กลไกอัจฉริยะเบื้องหลัง FlowCredit</h2>
+                <p class="text-slate-600">เปลี่ยนข้อมูลกระแสเงินสดให้เป็นเครดิตที่เข้าใจชีวิตจริงของคุณ</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Step 1 -->
+                <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center mb-6">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                        </svg>
+                    </div>
+                    <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Step 01</span>
+                    <h3 class="text-xl font-bold text-navy-900 mt-1 mb-3">Real-Time Cashflow Sync</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        เชื่อมต่อข้อมูลบัญชีธนาคารและกระเป๋าเงินดิจิทัลผ่าน Open Banking อย่างปลอดภัย เพื่อให้ AI วิเคราะห์ความสม่ำเสมอของรายได้จริงแทนการใช้สลิปเงินเดือน
+                    </p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 rounded-2xl bg-cyan-100 text-cyan-700 flex items-center justify-center mb-6">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                        </svg>
+                    </div>
+                    <span class="text-xs font-bold text-cyan-600 uppercase tracking-wider">Step 02</span>
+                    <h3 class="text-xl font-bold text-navy-900 mt-1 mb-3">Adaptive Payment Engine</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        คำนวณยอดผ่อนที่เหมาะสมทุกเดือนอัตโนมัติ เดือนที่รายได้พุ่งจะตัดยอดเพิ่ม (120–150%) เพื่อลดต้นลดดอก และเดือนที่รายได้หดจะลดยอดลงเหลือ 30–50% ทันที
+                    </p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-6">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </div>
+                    <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Step 03</span>
+                    <h3 class="text-xl font-bold text-navy-900 mt-1 mb-3">Smart Safety Buffer</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        ส่วนเกินที่จ่ายเพิ่มในช่วง High Season จะถูกเก็บเป็น "แต้มกันชน" เพื่อนำมาชดเชยช่วงที่รายได้ชะงัก ทำให้ภาพรวมระยะเวลาผ่อนและเครดิตบูโรของคุณสวยงามเสมอ
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== COMPARISON TABLE ==================== -->
+    <section id="compare" class="py-20 bg-white">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <span class="text-brand-600 font-semibold text-sm uppercase tracking-wider">Comparison</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-navy-900 mt-2">ทำไมต้องเปลี่ยนมาใช้ FlowCredit?</h2>
+            </div>
+
+            <div class="overflow-hidden rounded-3xl border border-slate-200 shadow-sm">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200">
+                                <th class="py-4 px-6 text-sm font-semibold text-slate-500">มิติการเปรียบเทียบ</th>
+                                <th class="py-4 px-6 text-sm font-semibold text-slate-600">สินเชื่อ / บัตรเครดิตแบบเดิม</th>
+                                <th class="py-4 px-6 text-sm font-bold text-brand-700 bg-brand-50/70">FlowCredit</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-sm">
+                            <tr>
+                                <td class="py-4 px-6 font-semibold text-navy-900">เกณฑ์การอนุมัติ</td>
+                                <td class="py-4 px-6 text-slate-600">เน้นสลิปเงินเดือนและรายได้ประจำ</td>
+                                <td class="py-4 px-6 font-medium text-brand-900 bg-brand-50/40">กระแสเงินสดจริง (Cashflow) และความสม่ำเสมอรายไตรมาส</td>
+                            </tr>
+                            <tr>
+                                <td class="py-4 px-6 font-semibold text-navy-900">ยอดผ่อนต่อเดือน</td>
+                                <td class="py-4 px-6 text-slate-600">คงที่ทุกเดือน (Fixed)</td>
+                                <td class="py-4 px-6 font-medium text-brand-900 bg-brand-50/40">ยืดหดอัตโนมัติตามรายได้จริง (Dynamic)</td>
+                            </tr>
+                            <tr>
+                                <td class="py-4 px-6 font-semibold text-navy-900">เมื่อรายได้ชะงัก</td>
+                                <td class="py-4 px-6 text-rose-600">ผิดนัดชำระ โดนค่าปรับ เสียเครดิตบูโร</td>
+                                <td class="py-4 px-6 font-medium text-brand-900 bg-brand-50/40">ลดยอดผ่อนอัตโนมัติ ไม่มีค่าปรับ ไม่เสียเครดิต</td>
+                            </tr>
+                            <tr>
+                                <td class="py-4 px-6 font-semibold text-navy-900">การลดต้นลดดอก</td>
+                                <td class="py-4 px-6 text-slate-600">ต้องจำวันและกดโปะเอง</td>
+                                <td class="py-4 px-6 font-medium text-brand-900 bg-brand-50/40">ระบบเร่งตัดเงินต้นให้อัตโนมัติในเดือนที่เงินเข้าเยอะ</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== B2B / CTA BANNER ==================== -->
+    <section id="business" class="py-20 bg-navy-950 text-white">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-brand-300 text-xs font-semibold mb-4">
+                พร้อมใช้งานทั้งสำหรับบุคคลทั่วไป และพันธมิตรสถาบันการเงิน (B2B2C SaaS)
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-bold mb-5">
+                พร้อมให้การเงินของคุณหายใจได้คล่องขึ้นหรือยัง?
+            </h2>
+            <p class="text-slate-300 max-w-2xl mx-auto mb-8">
+                ทดลองประเมินคะแนนกระแสเงินสด (FlowScore) เบื้องต้น หรือลงทะเบียนรับสิทธิ์ใช้งานกลุ่มแรก (Early Access) ได้ทันที
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <button onclick="openEvalModal()" class="px-8 py-4 rounded-xl bg-brand-500 hover:bg-brand-400 text-navy-950 font-bold shadow-lg shadow-brand-500/20 transition-all active:scale-95">
+                    ทดลองประเมินวงเงิน FlowScore
+                </button>
+                <a href="#simulator" class="px-8 py-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold transition-all">
+                    กลับไปปรับแต่ง Simulator
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-slate-200 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-brand-600 flex items-center justify-center text-white font-bold text-xs">FC</div>
+                <span class="font-bold text-navy-900">FlowCredit</span>
+                <span class="text-xs text-slate-400 ml-2">Income-Breathing Credit Concept</span>
+            </div>
+            <p class="text-xs text-slate-500 text-center sm:text-right">
+                © 2026 FlowCredit Prototype. ออกแบบเพื่อสาธิตแนวคิดนวัตกรรมทางการเงินยุคใหม่
+            </p>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL ประเมินวงเงิน FLOWSCORE ==================== -->
+    <div id="eval-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/70 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative transform transition-all">
+            <!-- ปุ่มปิด -->
+            <button onclick="closeEvalModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 transition-colors" aria-label="ปิดหน้าต่าง">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <!-- ขั้นตอนที่ 1: ฟอร์มกรอกข้อมูล -->
+            <div id="modal-step-1">
+                <span class="inline-block px-3 py-1 rounded-full bg-brand-100 text-brand-700 text-xs font-semibold mb-3">ประเมินเบื้องต้นใน 10 วินาที</span>
+                <h3 class="text-2xl font-bold text-navy-900 mb-2">เช็ก FlowScore ของคุณ</h3>
+                <p class="text-sm text-slate-500 mb-6">กรอกข้อมูลกระแสเงินสดคร่าวๆ เพื่อจำลองวงเงินอนุมัติแบบไม่ใช้สลิปเงินเดือน</p>
+
+                <form onsubmit="calculateFlowScore(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-navy-900 mb-1.5">กลุ่มอาชีพของคุณ</label>
+                        <select id="eval-job" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="freelance">ฟรีแลนซ์ / ครีเอเตอร์ / ที่ปรึกษา</option>
+                            <option value="ecommerce">พ่อค้าแม่ค้าออนไลน์ / E-Commerce</option>
+                            <option value="business">เจ้าของกิจการขนาดเล็ก / ธุรกิจตามฤดูกาล</option>
+                            <option value="salaried">พนักงานประจำที่มีรายได้เสริม</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-navy-900 mb-1.5">รายได้เฉลี่ยต่อเดือน (บาท)</label>
+                        <input id="eval-income" type="number" min="10000" max="1000000" value="45000" required class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-navy-900 mb-1.5">ความผันผวนของรายได้ในแต่ละเดือน</label>
+                        <select id="eval-volatility" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="low">ค่อนข้างคงที่ (แกว่งไม่เกิน 20%)</option>
+                            <option value="medium" selected>ปานกลาง (แกว่ง 20% - 50%)</option>
+                            <option value="high">ผันผวนสูงตามฤดูกาล (แกว่งเกิน 50%)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-semibold text-sm shadow-md transition-all active:scale-95 mt-2">
+                        จำลองการวิเคราะห์ผ่าน Open Banking
+                    </button>
+                </form>
+            </div>
+
+            <!-- ขั้นตอนที่ 2: แสดงผลลัพธ์ -->
+            <div id="modal-step-2" class="hidden text-center">
+                <div class="w-16 h-16 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                    </svg>
+                </div>
+                <p class="text-xs font-semibold text-brand-600 uppercase tracking-wider">ผลการประเมินเบื้องต้น</p>
+                <h3 class="text-2xl font-bold text-navy-900 mt-1">FlowScore: <span id="result-score" class="text-brand-600">840 / 1000</span></h3>
+                
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 my-5 text-left space-y-2.5">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-500">วงเงินเบื้องต้นที่คาดว่าจะได้รับ</span>
+                        <span id="result-limit" class="font-bold text-navy-900">135,000 ฿</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-500">ช่วงการยืดหดของยอดผ่อน</span>
+                        <span id="result-flex" class="font-bold text-brand-600">35% – 145%</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-500">สิทธิ์ยกเว้นค่าปรับเดือนรายได้หด</span>
+                        <span class="font-bold text-brand-600">สูงสุด 4 เดือน/ปี</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2.5">
+                    <button onclick="applyResultToSimulator()" class="w-full py-3 rounded-xl bg-brand-500 hover:bg-brand-400 text-navy-950 font-bold text-sm transition-all">
+                        นำวงเงินนี้ไปลองใน Simulator
+                    </button>
+                    <button onclick="resetModal()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition-all">
+                        ประเมินใหม่อีกครั้ง
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-navy-900 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium pointer-events-none">
+        <span class="w-2.5 h-2.5 rounded-full bg-brand-400"></span>
+        <span id="toast-message">อัปเดตข้อมูลเรียบร้อยแล้ว</span>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        /**
+         * ข้อมูลตั้งต้นของกลุ่มอาชีพ (Personas) สำหรับ Simulator
+         * แสดงกระแสเงินสดรายเดือน 6 เดือน (หน่วย: บาท)
+         */
+        const PERSONAS = {
+            freelance: {
+                name: 'ฟรีแลนซ์ / ครีเอเตอร์',
+                desc: 'รายได้ไม่แน่นอน บางเดือนปิดโปรเจกต์ใหญ่ได้เงินก้อน บางเดือนรอวางบิล',
+                incomes: [52000, 18000, 68000, 22000, 45000, 60000]
+            },
+            ecommerce: {
+                name: 'พ่อค้าแม่ค้าออนไลน์',
+                desc: 'ยอดขายพุ่งสูงในเดือนที่มีแคมเปญใหญ่ (เช่น 11.11, 12.12) และเงียบลงในเดือนปกติ',
+                incomes: [30000, 32000, 75000, 20000, 28000, 82000]
+            },
+            seasonal: {
+                name: 'ธุรกิจตามฤดูกาล',
+                desc: 'มีช่วง High Season ต่อเนื่อง และช่วง Low Season ที่กระแสเงินสดลดลงชัดเจน',
+                incomes: [70000, 65000, 24000, 16000, 22000, 62000]
+            }
+        };
+
+        const MONTH_LABELS = ['เดือน 1', 'เดือน 2', 'เดือน 3', 'เดือน 4', 'เดือน 5', 'เดือน 6'];
+
+        // สถานะปัจจุบันของ Simulator
+        let currentPersona = 'freelance';
+        let monthlyIncomes = [...PERSONAS.freelance.incomes];
+        let evaluatedLimit = 100000;
+
+        /**
+         * แปลงตัวเลขเป็นรูปแบบสกุลเงินไทย
+         */
+        function formatTHB(num) {
+            return Math.round(num).toLocaleString('th-TH') + ' ฿';
+        }
+
+        /**
+         * แสดง Toast แจ้งเตือนแบบนุ่มนวล (แทน alert)
+         */
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        /**
+         * เปลี่ยนโปรไฟล์อาชีพใน Simulator
+         */
+        function setPersona(key) {
+            if (!PERSONAS[key]) return;
+            currentPersona = key;
+            monthlyIncomes = [...PERSONAS[key].incomes];
+
+            // อัปเดตสไตล์ปุ่มที่ถูกเลือก
+            document.querySelectorAll('.persona-btn').forEach(btn => {
+                if (btn.dataset.persona === key) {
+                    btn.className = 'persona-btn px-3 py-2.5 rounded-xl text-sm font-medium border transition-all text-center bg-navy-900 text-white border-navy-900 shadow-sm';
+                } else {
+                    btn.className = 'persona-btn px-3 py-2.5 rounded-xl text-sm font-medium border transition-all text-center bg-white text-slate-700 border-slate-200 hover:border-brand-400';
+                }
+            });
+
+            document.getElementById('persona-desc').textContent = PERSONAS[key].desc;
+            updateSimulation();
+        }
+
+        /**
+         * อัปเดตรายได้ของเดือนใดเดือนหนึ่งเมื่อผู้ใช้เลื่อน Slider รายเดือน
+         */
+        function updateMonthIncome(index, value) {
+            monthlyIncomes[index] = Number(value);
+            updateSimulation();
+        }
+
+        /**
+         * หัวใจหลักในการคำนวณ Dynamic Amortization ของ FlowCredit
+         */
+        function updateSimulation() {
+            try {
+                const loanAmount = Number(document.getElementById('loan-slider').value);
+                document.getElementById('loan-display').textContent = formatTHB(loanAmount);
+
+                // คำนวณค่างวดคงที่แบบเดิม (สมมติผ่อน 12 เดือน ดอกเบี้ยรวมประมาณ 8% flat เพื่อความเข้าใจง่าย)
+                const fixedMonthlyPayment = Math.round((loanAmount * 1.08) / 12);
+                document.getElementById('fixed-payment-display').textContent = formatTHB(fixedMonthlyPayment) + ' / ด.';
+
+                // คำนวณรายได้เฉลี่ยตลอด 6 เดือน เพื่อเป็นฐานอ้างอิง (Baseline)
+                const avgIncome = monthlyIncomes.reduce((a, b) => a + b, 0) / monthlyIncomes.length;
+                const maxIncomeScale = Math.max(...monthlyIncomes, fixedMonthlyPayment * 2.5, 80000);
+
+                let totalFlowPaid = 0;
+                let bufferBalance = 0;
+                let traditionalRiskMonths = 0;
+                let lowSeasonCount = 0;
+                let highSeasonCount = 0;
+
+                const gridEl = document.getElementById('months-grid');
+                gridEl.innerHTML = '';
+
+                monthlyIncomes.forEach((income, idx) => {
+                    // อัตราส่วนรายได้เดือนนี้เทียบกับค่าเฉลี่ย
+                    const ratio = avgIncome > 0 ? income / avgIncome : 1;
+
+                    // กลไก Adaptive Payment: จำกัดการยืดหดที่ 35% ถึง 145% ของค่างวดปกติ
+                    let factor = Math.max(0.35, Math.min(1.45, ratio));
+                    let flowPayment = Math.round(fixedMonthlyPayment * factor);
+
+                    // ป้องกันไม่ให้ยอดผ่อนเกิน 30% ของรายได้จริงในเดือนที่รายได้ต่ำมาก
+                    if (flowPayment > income * 0.30) {
+                        flowPayment = Math.max(Math.round(fixedMonthlyPayment * 0.30), Math.round(income * 0.28));
+                    }
+
+                    totalFlowPaid += flowPayment;
+                    const diffFromFixed = flowPayment - fixedMonthlyPayment;
+                    bufferBalance += diffFromFixed;
+
+                    // ประเมินความเสี่ยงแบบเดิม: หากค่างวดคงที่เกิน 38% ของรายได้ในเดือนนั้น ถือว่าตึงมือ/เสี่ยงผิดนัด
+                    const isTraditionalRisk = fixedMonthlyPayment > income * 0.38;
+                    if (isTraditionalRisk) traditionalRiskMonths++;
+
+                    // แบ่งป้ายสถานะของเดือน
+                    let statusBadge = '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">ปกติ</span>';
+                    let barColor = 'bg-brand-500';
+                    if (diffFromFixed > fixedMonthlyPayment * 0.1) {
+                        statusBadge = '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">High (โปะเพิ่ม)</span>';
+                        barColor = 'bg-brand-600';
+                        highSeasonCount++;
+                    } else if (diffFromFixed < -fixedMonthlyPayment * 0.1) {
+                        statusBadge = '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-700">Low (ลดยอดให้)</span>';
+                        barColor = 'bg-cyan-500';
+                        lowSeasonCount++;
+                    }
+
+                    // ความสูงของกราฟแท่ง (%)
+                    const incomeHeight = Math.min(100, Math.max(8, (income / maxIncomeScale) * 100));
+                    const flowHeight = Math.min(100, Math.max(6, (flowPayment / maxIncomeScale) * 100));
+                    const fixedLineBottom = Math.min(95, (fixedMonthlyPayment / maxIncomeScale) * 100);
+
+                    // สร้างการ์ดของแต่ละเดือน
+                    const cardHTML = `
+                        <div class="flex flex-col justify-between bg-slate-50/70 rounded-xl p-3 border border-slate-200/80">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-navy-900">${MONTH_LABELS[idx]}</span>
+                                ${statusBadge}
+                            </div>
+
+                            <!-- พื้นที่กราฟแท่งแนวตั้ง -->
+                            <div class="relative h-36 w-full flex items-end justify-center gap-2 pt-4 pb-1 border-b border-slate-200">
+                                <!-- เส้นประค่างวดคงที่แบบเดิม -->
+                                <div style="bottom: ${fixedLineBottom}%" class="absolute left-0 right-0 border-t-2 border-dashed border-rose-400/80 z-10 pointer-events-none" title="ค่างวดคงที่แบบเดิม"></div>
+
+                                <!-- แท่งรายได้จริง -->
+                                <div class="w-6 bg-slate-200 rounded-t-md transition-all duration-300 relative group" style="height: ${incomeHeight}%"></div>
+
+                                <!-- แท่งยอดผ่อน FlowCredit -->
+                                <div class="w-6 ${barColor} rounded-t-md transition-all duration-300 shadow-sm relative" style="height: ${flowHeight}%"></div>
+                            </div>
+
+                            <!-- ตัวเลขสรุปประจำเดือน -->
+                            <div class="mt-2.5 space-y-1 text-center">
+                                <p class="text-[11px] text-slate-500">รายได้: <strong class="text-slate-700">${(income/1000).toFixed(0)}k</strong></p>
+                                <p class="text-xs font-bold text-navy-900">ผ่อน: <span class="text-brand-600">${formatTHB(flowPayment)}</span></p>
+                            </div>
+
+                            <!-- Slider ปรับรายได้รายเดือน -->
+                            <div class="mt-2 pt-2 border-t border-slate-200/60">
+                                <input type="range" min="10000" max="90000" step="2000" value="${income}" 
+                                    class="w-full h-1.5" 
+                                    aria-label="ปรับรายได้เดือนที่ ${idx + 1}"
+                                    oninput="updateMonthIncome(${idx}, this.value)">
+                            </div>
+                        </div>
+                    `;
+                    gridEl.insertAdjacentHTML('beforeend', cardHTML);
+                });
+
+                // อัปเดตกล่องสรุปผลลัพธ์ด้านขวา
+                document.getElementById('summary-flow-total').textContent = formatTHB(totalFlowPaid);
+                
+                const bufferEl = document.getElementById('summary-buffer');
+                if (bufferBalance >= 0) {
+                    bufferEl.textContent = '+' + formatTHB(bufferBalance);
+                    bufferEl.className = 'text-lg font-bold text-brand-400';
+                } else {
+                    bufferEl.textContent = formatTHB(bufferBalance) + ' (ยืดงวด)';
+                    bufferEl.className = 'text-lg font-bold text-cyan-300';
+                }
+
+                const riskEl = document.getElementById('summary-risk-old');
+                if (traditionalRiskMonths > 0) {
+                    riskEl.textContent = `เสี่ยง ${traditionalRiskMonths} เดือน`;
+                    riskEl.className = 'px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold';
+                } else {
+                    riskEl.textContent = 'ความเสี่ยงต่ำ';
+                    riskEl.className = 'px-2.5 py-1 rounded-lg bg-slate-700 text-slate-300 text-xs font-bold';
+                }
+
+                // สร้างข้อความ AI Insight แบบไดนามิก
+                const insightEl = document.getElementById('ai-insight-text');
+                if (traditionalRiskMonths > 0) {
+                    insightEl.textContent = `ในรูปแบบรายได้นี้ สินเชื่อแบบเดิมจะทำให้คุณตึงมือถึง ${traditionalRiskMonths} เดือน แต่ FlowCredit ช่วยลดค่างวดในเดือน Low Season (${lowSeasonCount} เดือน) และดึงส่วนเกินจากเดือน High Season (${highSeasonCount} เดือน) มาถัวเฉลี่ยให้เครดิตคุณปลอดภัย 100%`;
+                } else {
+                    insightEl.textContent = `กระแสเงินสดของคุณแข็งแกร่งมาก! FlowCredit จะช่วยเร่งตัดเงินต้นอัตโนมัติในเดือนที่เงินเข้าสูง (${highSeasonCount} เดือน) ทำให้คุณปิดหนี้ไวขึ้นและประหยัดดอกเบี้ยกว่าเดิม`;
+                }
+            } catch (err) {
+                console.error('Simulation error:', err);
+            }
+        }
+
+        /**
+         * ฟังก์ชันจัดการ Modal ประเมินวงเงิน FlowScore
+         */
+        function openEvalModal() {
+            const modal = document.getElementById('eval-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEvalModal() {
+            const modal = document.getElementById('eval-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function resetModal() {
+            document.getElementById('modal-step-1').classList.remove('hidden');
+            document.getElementById('modal-step-2').classList.add('hidden');
+        }
+
+        /**
+         * คำนวณ FlowScore เบื้องต้นจากข้อมูลที่ผู้ใช้กรอก
+         */
+        function calculateFlowScore(event) {
+            event.preventDefault();
+            const income = Number(document.getElementById('eval-income').value) || 30000;
+            const volatility = document.getElementById('eval-volatility').value;
+
+            // สูตรจำลอง FlowScore และวงเงินที่เหมาะสม
+            let baseScore = 760;
+            let multiplier = 2.5;
+            let flexRange = '40% – 135%';
+
+            if (income >= 50000) baseScore += 80;
+            else if (income >= 30000) baseScore += 45;
+
+            if (volatility === 'low') {
+                baseScore += 50;
+                multiplier = 3.2;
+                flexRange = '50% – 130%';
+            } else if (volatility === 'medium') {
+                baseScore += 20;
+                multiplier = 2.8;
+                flexRange = '35% – 145%';
+            } else {
+                multiplier = 2.2;
+                flexRange = '30% – 150%';
+            }
+
+            const finalScore = Math.min(960, baseScore);
+            // ปัดเศษวงเงินเป็นหลักหมื่น และจำกัดให้อยู่ในช่วงของ Simulator
+            evaluatedLimit = Math.min(300000, Math.max(30000, Math.round((income * multiplier) / 10000) * 10000));
+
+            document.getElementById('result-score').textContent = `${finalScore} / 1000`;
+            document.getElementById('result-limit').textContent = formatTHB(evaluatedLimit);
+            document.getElementById('result-flex').textContent = flexRange;
+
+            document.getElementById('modal-step-1').classList.add('hidden');
+            document.getElementById('modal-step-2').classList.remove('hidden');
+        }
+
+        /**
+         * นำวงเงินที่ประเมินได้ไปใส่ใน Simulator แล้วเลื่อนหน้าจอลงไปดู
+         */
+        function applyResultToSimulator() {
+            const slider = document.getElementById('loan-slider');
+            slider.value = evaluatedLimit;
+            updateSimulation();
+            closeEvalModal();
+            resetModal();
+            document.getElementById('simulator').scrollIntoView({ behavior: 'smooth' });
+            showToast(`นำวงเงิน ${formatTHB(evaluatedLimit)} เข้าสู่ Simulator แล้ว`);
+        }
+
+        // ปิด Modal เมื่อคลิกพื้นหลังสีเข้ม
+        document.getElementById('eval-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeEvalModal();
+        });
+
+        // เริ่มต้นการทำงานของ Simulator เมื่อโหลดหน้าเว็บเสร็จ
+        window.addEventListener('DOMContentLoaded', () => {
+            updateSimulation();
+        });
+    </script>
+</body>
+</html>
